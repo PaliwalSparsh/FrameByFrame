@@ -21,61 +21,60 @@ struct Home: View {
 
     @State private var selectedVideo: PhotosPickerItem?
     @State private var loadState = LoadState.unknown
-    @State private var navigateToPlayer = false
+    @State private var videoToPlay: Movie?
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
-                Text("Videos")
-                    .font(.largeTitle)
-
-                PhotosPicker("Select Video", selection: $selectedVideo, matching: .videos)
-                    .buttonStyle(.borderedProminent)
-
-                switch loadState {
-                case .unknown:
-                    Text("Select a video to get started")
-                        .foregroundStyle(.secondary)
-                case .loading:
-                    VStack(spacing: 12) {
-                        ProgressView()
-                        Text("Importing video...")
+            VStack {
+                PhotosPicker("Select Video", selection: $selectedVideo, matching: .screenRecordings)
+                    .photosPickerStyle(.inline)
+                    .photosPickerAccessoryVisibility(.hidden)
+            }
+            .safeAreaInset(edge: .bottom) {
+                VStack {
+                    switch loadState {
+                    case .unknown:
+                        Text("Select a video to get started")
                             .foregroundStyle(.secondary)
-                    }
+                    case .loading:
+                        VStack(spacing: 12) {
+                            ProgressView()
+                            Text("Importing video...")
+                                .foregroundStyle(.secondary)
+                        }
 
-                case .loaded(_):
-                    VStack(spacing: 12) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 50))
-                            .foregroundStyle(.green)
-                        Text("Video imported successfully!")
-                            .foregroundStyle(.secondary)
-                    }
+                    case .loaded(_):
+                        VStack(spacing: 12) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 50))
+                                .foregroundStyle(.green)
+                            Text("Video imported successfully!")
+                                .foregroundStyle(.secondary)
+                        }
 
-                case .failed:
-                    VStack(spacing: 12) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: 50))
-                            .foregroundStyle(.red)
-                        Text("Import failed. Please try again.")
-                            .foregroundStyle(.secondary)
+                    case .failed:
+                        VStack(spacing: 12) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.system(size: 50))
+                                .foregroundStyle(.red)
+                            Text("Import failed. Please try again.")
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
+                .background(.ultraThinMaterial)
             }
-            .padding()
             .onChange(of: selectedVideo) { _, _ in
                 Task {
                     await loadSelectedVideo()
                 }
             }
-            .navigationDestination(isPresented: $navigateToPlayer) {
-                if case .loaded(let movie) = loadState {
-                    FBFPlayer(videoURL: movie.url)
-                }
+            .navigationDestination(item: $videoToPlay) { video in
+                FBFPlayer(videoURL: video.url)
             }
         }
     }
-
+    
     private func loadSelectedVideo() async {
         do {
             loadState = .loading
@@ -83,7 +82,7 @@ struct Home: View {
             // Use loadTransferable with our custom Movie type (this is better than loading raw data using Data.self). Our movie Transferable protocol handles all the file operations for us.
             if let movie = try await selectedVideo?.loadTransferable(type: Movie.self) {
                 loadState = .loaded(movie)
-                navigateToPlayer = true
+                videoToPlay = movie
             } else {
                 // loadTransferable returned nil - this shouldn't happen but handle it
                 loadState = .failed

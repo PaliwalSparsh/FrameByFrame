@@ -10,7 +10,7 @@ import SwiftUI
 
 /// A type-safe wrapper for video files that conforms to Transferable protocol
 /// This allows SwiftUI to automatically handle video import/export operations
-struct Movie: Transferable {
+struct Movie: Transferable, Hashable {
     let url: URL
 
     /// Defines how this type can be transferred (imported/exported)
@@ -29,7 +29,7 @@ struct Movie: Transferable {
             if FileManager.default.fileExists(atPath: copy.path()) {
                 try FileManager.default.removeItem(at: copy)
             }
-            
+
             // Copy the received file from temporary location to our documents directory. received.file is a temporary URL that will be deleted by the system
             try FileManager.default.copyItem(at: received.file, to: copy)
 
