@@ -11,59 +11,37 @@ import SwiftUI
 // MARK: - Home View
 
 struct Home: View {
-    enum LoadState {
+    enum LoadState: Equatable {
         case unknown
         case loading
         // enum with associated values, a powerful Swift feature. Allows us to store an object along with an enum state.
         case loaded(Movie)
         case failed
     }
-
+    
     @State private var selectedVideo: PhotosPickerItem?
     @State private var loadState = LoadState.unknown
     @State private var videoToPlay: Movie?
-
+    @State private var showError = false
+    
     var body: some View {
         NavigationStack {
-            VStack {
+            ZStack {
                 PhotosPicker("Select Video", selection: $selectedVideo, matching: .screenRecordings)
+                    .photosPickerDisabledCapabilities(.selectionActions)
                     .photosPickerStyle(.inline)
-                    .photosPickerAccessoryVisibility(.hidden)
-            }
-            .safeAreaInset(edge: .bottom) {
-                VStack {
-                    switch loadState {
-                    case .unknown:
-                        Text("Select a video to get started")
-                            .foregroundStyle(.secondary)
-                    case .loading:
-                        VStack(spacing: 12) {
-                            ProgressView()
-                            Text("Importing video...")
-                                .foregroundStyle(.secondary)
-                        }
-
-                    case .loaded(_):
-                        VStack(spacing: 12) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 50))
-                                .foregroundStyle(.green)
-                            Text("Video imported successfully!")
-                                .foregroundStyle(.secondary)
-                        }
-
-                    case .failed:
-                        VStack(spacing: 12) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.system(size: 50))
-                                .foregroundStyle(.red)
-                            Text("Import failed. Please try again.")
-                                .foregroundStyle(.secondary)
-                        }
+                
+                if loadState != .unknown && loadState != .failed {
+                    ZStack {
+                        Rectangle().fill(.ultraThinMaterial)
+                        ProgressView("Loading Data...")
+                            .progressViewStyle(.circular)
                     }
+
                 }
-                .background(.ultraThinMaterial)
             }
+            .ignoresSafeArea()
+            .alert("Video loading failed!", isPresented: $showError, actions: {})
             .onChange(of: selectedVideo) { _, _ in
                 Task {
                     await loadSelectedVideo()
@@ -72,13 +50,16 @@ struct Home: View {
             .navigationDestination(item: $videoToPlay) { video in
                 FBFPlayer(videoURL: video.url)
             }
+            .onAppear {
+                selectedVideo = nil
+            }
         }
     }
     
     private func loadSelectedVideo() async {
         do {
             loadState = .loading
-
+            
             // Use loadTransferable with our custom Movie type (this is better than loading raw data using Data.self). Our movie Transferable protocol handles all the file operations for us.
             if let movie = try await selectedVideo?.loadTransferable(type: Movie.self) {
                 loadState = .loaded(movie)
@@ -90,6 +71,7 @@ struct Home: View {
         } catch {
             print("Error loading video: \(error.localizedDescription)")
             loadState = .failed
+            showError = true
         }
     }
 }
