@@ -36,7 +36,7 @@ struct Onboarding: View {
             
             VStack {
                 Spacer()
-                PulsatingButton(action: {}, color: .gray)
+                PulsatingButton(action: {}, color: .blue)
                     .padding(.bottom, 72)
             }
         }
