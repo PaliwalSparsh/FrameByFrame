@@ -23,13 +23,12 @@ struct Home: View {
     @State private var loadState = LoadState.unknown
     @State private var videoToPlay: Movie?
     @State private var showError = false
-    
 
     var body: some View {
-        let showGhostLoading =  loadState != .unknown && loadState != .failed
+        let showGhostLoading = loadState != .unknown && loadState != .failed
 
         let showPhotoPicker = loadState == .unknown
-        
+
         NavigationStack {
             ZStack {
                 PhotosPicker("Select Video", selection: $selectedVideo, matching: .screenRecordings)
@@ -37,13 +36,13 @@ struct Home: View {
                     .photosPickerStyle(.inline)
                     .opacity(showPhotoPicker ? 1 : 0)
                     .scaleEffect(showPhotoPicker ? 1 : 1.2)
-                    .animation(.easeOut(duration: 0.2) , value: showPhotoPicker)
+                    .animation(.easeOut(duration: 0.2), value: showPhotoPicker)
 
                 PlayerGhostLoadingView()
                     .opacity(showGhostLoading ? 1 : 0)
                     .scaleEffect(showGhostLoading ? 1 : 1.2)
-                    .animation(.easeOut(duration: 0.2) , value: showGhostLoading)
-                
+                    .animation(.easeOut(duration: 0.2), value: showGhostLoading)
+
                 if let videoToPlay = videoToPlay {
                     FBFPlayer(videoURL: videoToPlay.url)
                 }
@@ -98,7 +97,7 @@ struct PlayerGhostLoadingView: View {
         ConcentricRectangle()
             .fill(.black)
             .overlay {
-                VStack{
+                VStack {
                     Spacer()
                     RoundedRectangle(cornerRadius: 24)
                         .fill(.white.opacity(0.08))

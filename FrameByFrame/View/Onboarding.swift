@@ -13,7 +13,7 @@ struct Onboarding: View {
             FogView()
                 .opacity(0.16)
                 .ignoresSafeArea()
-            
+
             VStack(spacing: 12) {
                 Image(systemName: "eye.fill")
                     .font(.largeTitle)
@@ -29,11 +29,11 @@ struct Onboarding: View {
             }
             .padding(.bottom, 40)
             .frame(width: 240)
-            
+
             CloudsView(thickness: .regular)
                 .opacity(0.4)
                 .ignoresSafeArea()
-            
+
             VStack {
                 Spacer()
                 PulsatingButton(action: {}, color: .blue)
@@ -48,8 +48,10 @@ struct FogView: View {
     var body: some View {
         TimelineView(.animation) { context in
             Rectangle()
-                .visualEffect {content, proxy in
-                    content              .colorEffect(ShaderLibrary.fog(.float2(proxy.size), .float(startDate.timeIntervalSinceNow))
+                .visualEffect { content, proxy in
+                    content.colorEffect(
+                        ShaderLibrary.fog(
+                            .float2(proxy.size), .float(startDate.timeIntervalSinceNow))
                     )
                 }
         }
