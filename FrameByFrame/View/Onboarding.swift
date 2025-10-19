@@ -58,5 +58,4 @@ struct FogView: View {
 
 #Preview {
     Onboarding()
-        .preferredColorScheme(.dark)
 }

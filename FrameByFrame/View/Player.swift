@@ -17,12 +17,10 @@ struct FBFPlayer: View {
     @State private var timeoutTask: DispatchWorkItem?
     @State private var isFinishedPlaying: Bool = false
 
-    /// Video Seeker Properties
     @GestureState private var isDragging: Bool = false
     @State private var isSeeking: Bool = false
     @State private var progress: CGFloat = 0
     @State private var lastDraggedProgress: CGFloat = 0
-
 
     init(videoURL: URL) {
         self.videoURL = videoURL
@@ -93,15 +91,16 @@ struct FBFPlayer: View {
     func VideoSeekerView(_ width: CGFloat) -> some View {
         ZStack(alignment: .leading) {
             RoundedRectangle(cornerRadius: 12)
-                .fill(.white.opacity(0.5))
+                .fill(.white.opacity(0.4))
+                .blendMode(.plusLighter)
             RoundedRectangle(cornerRadius: 12)
-                .fill(.red)
+                .fill(.white)
                 .frame(width: max(width * progress, 0))
         }
         .frame(height: 8)
         .overlay(alignment: .leading) {
             Circle()
-                .fill(.red)
+                .fill(.white)
                 .frame(width: 15, height: 15)
                 /// Showing Drag Knob Only When Dragging
                 .scaleEffect(showPlayerControls || isDragging ? 1 : 0.001, anchor: progress * width > 15 ? .trailing : .leading)
